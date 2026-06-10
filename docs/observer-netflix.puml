@@ -1,0 +1,63 @@
+@startuml
+title Plataforma de vídeo on-demand usando Observer
+
+interface Subject {
+  +addObserver(genero: Genero, observer: Observer): void
+  +removeObserver(genero: Genero, observer: Observer): void
+  +notifyObservers(conteudo: Conteudo): void
+}
+
+interface Observer {
+  +update(conteudo: Conteudo): void
+}
+
+class PlataformaStreaming {
+  -nome: String
+  -catalogo: List<Conteudo>
+  -observersPorGenero: Map<Genero, List<Observer>>
+  +adicionarConteudo(conteudo: Conteudo): void
+  +addObserver(genero: Genero, observer: Observer): void
+  +removeObserver(genero: Genero, observer: Observer): void
+  +notifyObservers(conteudo: Conteudo): void
+}
+
+class Usuario {
+  -nome: String
+  -notificacoesAtivas: boolean
+  +inscrever(plataforma: PlataformaStreaming, genero: Genero): void
+  +cancelarInscricao(plataforma: PlataformaStreaming, genero: Genero): void
+  +ativarNotificacoes(): void
+  +desativarNotificacoes(): void
+  +update(conteudo: Conteudo): void
+}
+
+class Conteudo {
+  -titulo: String
+  -tipo: TipoConteudo
+  -genero: Genero
+  +getTitulo(): String
+  +getTipo(): TipoConteudo
+  +getGenero(): Genero
+}
+
+enum Genero {
+  ACAO
+  COMEDIA
+  TERROR
+  ANIME
+  FICCAO_CIENTIFICA
+}
+
+enum TipoConteudo {
+  FILME
+  SERIE
+}
+
+Subject <|.. PlataformaStreaming
+Observer <|.. Usuario
+PlataformaStreaming "1" o-- "*" Conteudo
+PlataformaStreaming "1" --> "*" Observer : notifica por gênero
+Usuario --> Subject : assina/cancela
+Conteudo --> Genero
+Conteudo --> TipoConteudo
+@enduml
